@@ -2,7 +2,7 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        try (Scanner scanner = new Scanner(System.in)) {
         int quantidadeTotalServicos = 0;
         int valorTotal = 0;
         int atendimentosPequenos = 0;
@@ -15,67 +15,75 @@ public class Main {
         int adicionarCliente;
 
         do {
-            System.out.print("\nDigite o nome do cliente: ");
-            String cliente = scanner.nextLine();
+            String cliente;
+            do {
+                System.out.print("\nDigite o nome do cliente: ");
+                cliente = scanner.nextLine().trim();
+                if (cliente.isEmpty()) {
+                    System.out.println("O nome do cliente não pode ficar vazio.");
+                }
+            } while (cliente.isEmpty());
 
-            System.out.print("Digite a quantidade de serviços deste cliente: ");
-            int quantidadeServicos = scanner.nextInt();
-
-            if (quantidadeServicos <= 0) {
-                System.out.println("A quantidade de serviços deve ser maior que zero.");
-                scanner.close();
-                return;
-            }
+            int quantidadeServicos;
+            do {
+                quantidadeServicos = lerInteiro(scanner,
+                        "Digite a quantidade de serviços deste cliente: ");
+                if (quantidadeServicos <= 0) {
+                    System.out.println("A quantidade de serviços deve ser maior que zero.");
+                }
+            } while (quantidadeServicos <= 0);
 
             resumoAtendimentos.append("\nCliente: ").append(cliente)
                     .append("\nQuantidade de serviços: ").append(quantidadeServicos);
 
             for (int i = 1; i <= quantidadeServicos; i++) {
                 System.out.println("\nServiço " + i);
-                System.out.print("Digite o tipo de veículo (1 - pequeno, 2 - médio, 3 - grande): ");
-                int tipoVeiculo = scanner.nextInt();
+                int tipoVeiculo = lerOpcao(scanner,
+                        "Digite o tipo de veículo (1 - pequeno, 2 - médio, 3 - grande): ", 1, 3);
+                int tipoServico = lerOpcao(scanner,
+                        "Digite o tipo de serviço (1 - lavagem externa, 2 - lavagem externa + interna, 3 - lavagem externa + interna + cera): ",
+                        1, 3);
 
-                if (tipoVeiculo < 1 || tipoVeiculo > 3) {
-                    System.out.println("Tipo de veículo inválido.");
-                    scanner.close();
-                    return;
-                }
-
-                System.out.print("Digite o tipo de serviço (1 - lavagem externa, 2 - lavagem externa + interna, 3 - lavagem externa + interna + cera): ");
-                int tipoServico = scanner.nextInt();
-
-                if (tipoServico < 1 || tipoServico > 3) {
-                    System.out.println("Tipo de serviço inválido.");
-                    scanner.close();
-                    return;
-                }
+                switch (tipoVeiculo) {
+                    case 1 -> System.out.println("Veículo pequeno selecionado.");
+                    case 2 -> System.out.println("Veículo médio selecionado.");
+                    case 3 -> System.out.println("Veículo grande selecionado.");
+                }        
 
                 String descricaoVeiculo;
-                if (tipoVeiculo == 1) {
-                    descricaoVeiculo = "pequeno";
-                    atendimentosPequenos++;
-                } else if (tipoVeiculo == 2) {
-                    descricaoVeiculo = "médio";
-                    atendimentosMedios++;
-                } else {
-                    descricaoVeiculo = "grande";
-                    atendimentosGrandes++;
+                switch (tipoVeiculo) {
+                    case 1 -> {
+                        descricaoVeiculo = "pequeno";
+                        atendimentosPequenos++;
+                    }
+                    case 2 -> {
+                        descricaoVeiculo = "médio";
+                        atendimentosMedios++;
+                    }
+                    default -> {
+                        descricaoVeiculo = "grande";
+                        atendimentosGrandes++;
+                    }
                 }
 
                 String descricaoServico;
                 int valorServico;
-                if (tipoServico == 1) {
-                    descricaoServico = "lavagem externa";
-                    lavagensExternas++;
-                    valorServico = 80 + (tipoVeiculo - 1) * 20;
-                } else if (tipoServico == 2) {
-                    descricaoServico = "lavagem externa + interna";
-                    lavagensExternasInternas++;
-                    valorServico = 100 + (tipoVeiculo - 1) * 20;
-                } else {
-                    descricaoServico = "lavagem externa + interna + cera";
-                    lavagensComCera++;
-                    valorServico = 120 + (tipoVeiculo - 1) * 20;
+                switch (tipoServico) {
+                    case 1 -> {
+                        descricaoServico = "lavagem externa";
+                        lavagensExternas++;
+                        valorServico = 80 + (tipoVeiculo - 1) * 20;
+                    }
+                    case 2 -> {
+                        descricaoServico = "lavagem externa + interna";
+                        lavagensExternasInternas++;
+                        valorServico = 100 + (tipoVeiculo - 1) * 20;
+                    }
+                    default -> {
+                        descricaoServico = "lavagem externa + interna + cera";
+                        lavagensComCera++;
+                        valorServico = 120 + (tipoVeiculo - 1) * 20;
+                    }
                 }
 
                 quantidadeTotalServicos++;
@@ -87,13 +95,8 @@ public class Main {
                         .append(" - R$ ").append(valorServico);
             }
 
-            System.out.print("\nDeseja cadastrar outro cliente? (1 - sim, 2 - não): ");
-            adicionarCliente = scanner.nextInt();
-            while (adicionarCliente != 1 && adicionarCliente != 2) {
-                System.out.print("Opção inválida. Digite 1 para sim ou 2 para não: ");
-                adicionarCliente = scanner.nextInt();
-            }
-            scanner.nextLine();
+            adicionarCliente = lerOpcao(scanner,
+                    "\nDeseja cadastrar outro cliente? (1 - sim, 2 - não): ", 1, 2);
         } while (adicionarCliente == 1);
 
         System.out.println("\nResumo dos atendimentos:");
@@ -163,6 +166,28 @@ public class Main {
         }
         System.out.println();
 
-        scanner.close();
+        }
+    }
+
+    private static int lerInteiro(Scanner scanner, String mensagem) {
+        while (true) {
+            System.out.print(mensagem);
+            String entrada = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                System.out.println("Entrada inválida. Digite um número inteiro.");
+            }
+        }
+    }
+
+    private static int lerOpcao(Scanner scanner, String mensagem, int minimo, int maximo) {
+        while (true) {
+            int valor = lerInteiro(scanner, mensagem);
+            if (valor >= minimo && valor <= maximo) {
+                return valor;
+            }
+            System.out.printf("Opção inválida. Digite um valor entre %d e %d.%n", minimo, maximo);
+        }
     }
 }
